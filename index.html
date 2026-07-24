@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Encurta — links que trabalham por você</title>
+    <meta name="description" content="Crie, acompanhe e compartilhe links curtos." />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <section class="hero">
+        <div class="brand"><span class="mark">↗</span> encurta</div>
+        <div class="hero-copy"><p class="eyebrow">SEUS LINKS, MAIS INTELIGENTES</p><h1>Um link curto.<br><em>Todo o controle.</em></h1><p>Crie links compartilháveis, edite o destino e acompanhe os cliques em um só lugar.</p></div>
+        <aside><span>SEU ENDEREÇO</span><strong>ricardo.araujo<i>/</i>teste</strong><p>Exemplo de como seu link ficará.</p></aside>
+      </section>
+      <section class="workspace">
+        <div class="heading"><div><p class="eyebrow">COMEÇAR AGORA</p><h2>Criar novo link</h2></div><span class="live">Painel ativo</span></div>
+        <form id="create-form">
+          <label>Link de destino<input id="destination" required type="url" placeholder="https://seusite.com/pagina"></label>
+          <label>Nome do link<input id="title" required placeholder="Ex.: Campanha de julho"></label>
+          <label>Final personalizado<div class="slug"><b id="domain">seuusuario.github.io/</b><input id="slug" required pattern="[a-zA-Z0-9_-]+" placeholder="teste"></div></label>
+          <button>Criar link <b>→</b></button>
+        </form>
+        <p id="notice" aria-live="polite"></p>
+      </section>
+      <section class="dashboard">
+        <div class="metrics"><article><span>CLICKS TOTAIS</span><strong id="total-clicks">0</strong><small>todos os seus links</small></article><article><span>LINKS ATIVOS</span><strong id="active-links">0</strong><small>prontos para compartilhar</small></article><article><span>DESEMPENHO</span><strong id="average-clicks">0</strong><small>média por link</small></article></div>
+        <div class="panel"><div class="heading"><div><p class="eyebrow">SEUS LINKS</p><h2>Visão geral</h2></div><span id="links-count">0 links</span></div><div id="links"><p class="empty">Conecte o Firebase para salvar links reais, registrar cliques e usar este painel de qualquer dispositivo.</p></div></div>
+      </section>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
