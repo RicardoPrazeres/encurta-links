@@ -10,7 +10,7 @@
   <body>
     <main>
       <section class="hero">
-        <div class="brand"><span class="mark">↗</span> encurta</div>
+        <div class="topbar"><div class="brand"><span class="mark">↗</span> encurta</div><button id="auth-button" class="auth-button" type="button">Entrar no painel</button></div>
         <div class="hero-copy"><p class="eyebrow">SEUS LINKS, MAIS INTELIGENTES</p><h1>Um link curto.<br><em>Todo o controle.</em></h1><p>Crie links compartilháveis, edite o destino e acompanhe os cliques em um só lugar.</p></div>
         <aside><span>SEU ENDEREÇO</span><strong>ricardo.araujo<i>/</i>teste</strong><p>Exemplo de como seu link ficará.</p></aside>
       </section>
@@ -22,7 +22,7 @@
           <label>Final personalizado<div class="slug"><b id="domain">seuusuario.github.io/</b><input id="slug" required pattern="[a-zA-Z0-9_-]+" placeholder="teste"></div></label>
           <button>Criar link <b>→</b></button>
         </form>
-        <p id="notice" aria-live="polite"></p>
+        <p id="notice" aria-live="polite"></p><div id="auth-box" class="auth-box" hidden><strong>Entrar no painel</strong><p>Use seu e-mail para criar o acesso do administrador ou entrar novamente.</p><input id="email" type="email" placeholder="seuemail@exemplo.com"><input id="password" type="password" placeholder="Crie uma senha"><div><button id="sign-in" type="button">Entrar</button><button id="sign-up" type="button" class="secondary">Criar acesso</button></div></div>
       </section>
       <section class="dashboard">
         <div class="metrics"><article><span>CLICKS TOTAIS</span><strong id="total-clicks">0</strong><small>todos os seus links</small></article><article><span>LINKS ATIVOS</span><strong id="active-links">0</strong><small>prontos para compartilhar</small></article><article><span>DESEMPENHO</span><strong id="average-clicks">0</strong><small>média por link</small></article></div>

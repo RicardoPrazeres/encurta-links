@@ -1,39 +1,17 @@
-// Add the values from your Firebase project's web app here after creating it.
-// Firebase is deliberately loaded from the official CDN so GitHub Pages needs no build step.
-const firebaseConfig = null;
-const $ = (selector) => document.querySelector(selector);
-const domain = `${location.host}${location.pathname.replace(/index.html$/, "")}`.replace(/\/$/, "");
-$("#domain").textContent = `${domain}/`;
-
-function setMetrics(links) {
-  const clicks = links.reduce((total, link) => total + (link.clicks || 0), 0);
-  $("#total-clicks").textContent = clicks.toLocaleString("pt-BR");
-  $("#active-links").textContent = links.filter((link) => link.active).length;
-  $("#average-clicks").textContent = links.length ? Math.round(clicks / links.length) : 0;
-  $("#links-count").textContent = `${links.length} ${links.length === 1 ? "link" : "links"}`;
-}
-
-function renderLinks(links) {
-  setMetrics(links);
-  const target = $("#links");
-  if (!links.length) { target.innerHTML = '<p class="empty">Seu primeiro link aparecerá aqui.</p>'; return; }
-  target.innerHTML = links.map((link) => `<article class="link-row"><div><strong>${link.title}</strong><a target="_blank" href="#/${link.slug}">${domain}/#/${link.slug} ↗</a><small>${link.destination}</small></div><div><strong>${link.clicks || 0}</strong><small>cliques</small></div><div class="row-actions"><button data-copy="${link.slug}">Copiar</button><button data-edit="${link.id}">Editar</button></div></article>`).join("");
-  target.querySelectorAll("[data-copy]").forEach((button) => button.onclick = () => navigator.clipboard.writeText(`${domain}/#/${button.dataset.copy}`));
-}
-
-function setupDemo() {
-  const links = JSON.parse(localStorage.getItem("encurta-demo-links") || "[]");
-  renderLinks(links);
-  $("#create-form").onsubmit = (event) => {
-    event.preventDefault();
-    const slug = $("#slug").value.toLowerCase().replace(/[^a-z0-9_-]/g, "");
-    if (links.some((link) => link.slug === slug)) return $("#notice").textContent = "Esse final já está em uso.";
-    links.unshift({ id: crypto.randomUUID(), title: $("#title").value, destination: $("#destination").value, slug, active: true, clicks: 0 });
-    localStorage.setItem("encurta-demo-links", JSON.stringify(links)); renderLinks(links); event.target.reset();
-    $("#notice").textContent = "Link salvo neste navegador. Conecte o Firebase para compartilhá-lo de verdade.";
-  };
-}
-
-// GitHub Pages is static. The Firebase integration will replace setupDemo with
-// Firestore reads/writes and a Cloud Function for real redirects and click tracking.
-setupDemo();
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const supabase = createClient("https://lydagnwwtprwfcpuufhm.supabase.co", "sb_publishable_DBvS5DaV4MeC5_vo_C9oiQ_rfBgHOvO");
+const $ = (s) => document.querySelector(s); const base = `${location.origin}${location.pathname.replace(/index.html$/, "")}`.replace(/\/$/, ""); let links = [];
+$("#domain").textContent = `${base}#/`;
+const short = (slug) => `${base}#/${slug}`;
+const say = (text, error=false) => { $("#notice").textContent=text; $("#notice").style.color=error?"#a34242":"#426e55"; };
+const esc = (v) => { const e=document.createElement("i"); e.textContent=v; return e.innerHTML; };
+function render(items) { const clicks=items.reduce((n,l)=>n+Number(l.clicks||0),0); $("#total-clicks").textContent=clicks.toLocaleString("pt-BR"); $("#active-links").textContent=items.filter(l=>l.active).length; $("#average-clicks").textContent=items.length?Math.round(clicks/items.length):0; $("#links-count").textContent=`${items.length} ${items.length===1?"link":"links"}`; const box=$("#links"); if(!items.length){box.innerHTML='<p class="empty">Seu primeiro link aparecerá aqui. Crie um acima e envie o endereço para qualquer pessoa.</p>';return;} box.innerHTML=items.map(l=>`<article class="link-row"><div><strong>${esc(l.title)}</strong><a target="_blank" href="${short(l.slug)}">${short(l.slug)} ↗</a><small>${esc(l.destination)}</small></div><div><strong>${l.clicks||0}</strong><small>cliques</small></div><div class="row-actions"><button data-copy="${l.slug}">Copiar</button><button data-edit="${l.id}">Editar</button><button data-toggle="${l.id}">${l.active?"Pausar":"Ativar"}</button></div></article>`).join(""); box.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{await navigator.clipboard.writeText(short(b.dataset.copy));say("Link copiado.")}); box.querySelectorAll("[data-toggle]").forEach(b=>b.onclick=()=>toggle(b.dataset.toggle)); box.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>edit(b.dataset.edit)); }
+async function load(){const {data:{user}}=await supabase.auth.getUser(); $("#auth-button").textContent=user?"Sair do painel":"Entrar no painel"; if(!user){links=[];render([]);return;} const {data,error}=await supabase.from("links").select("*").order("created_at",{ascending:false}); if(error)return say(error.message,true); links=data||[];render(links);}
+async function toggle(id){const item=links.find(l=>l.id===id);const {error}=await supabase.from("links").update({active:!item.active,updated_at:new Date().toISOString()}).eq("id",id);if(error)return say(error.message,true);load();}
+async function edit(id){const item=links.find(l=>l.id===id);const destination=prompt("Novo endereço de destino",item.destination);if(!destination)return;try{new URL(destination)}catch{return say("Use um endereço válido.",true)}const {error}=await supabase.from("links").update({destination,updated_at:new Date().toISOString()}).eq("id",id);if(error)return say(error.message,true);load();}
+async function redirect(){const slug=location.hash.match(/^#\/([a-z0-9_-]+)$/i)?.[1];if(!slug)return;const {data,error}=await supabase.rpc("track_link_click",{link_slug:slug,link_referrer:document.referrer||null});if(error||!data?.[0]?.destination){document.body.innerHTML='<main><section class="workspace"><h2>Este link não está disponível.</h2></section></main>';return;}location.replace(data[0].destination);}
+$("#create-form").onsubmit=async(e)=>{e.preventDefault();const {data:{user}}=await supabase.auth.getUser();if(!user){$("#auth-box").hidden=false;return say("Entre no painel antes de criar seu link.",true)}const slug=$("#slug").value.toLowerCase().replace(/[^a-z0-9_-]/g,"");const destination=$("#destination").value;try{new URL(destination)}catch{return say("Use um endereço de destino válido.",true)}const {error}=await supabase.from("links").insert({slug,title:$("#title").value.trim(),destination,owner_id:user.id});if(error)return say(error.code==="23505"?"Esse final já está em uso.":error.message,true);e.target.reset();say("Link criado e pronto para compartilhar.");load();};
+$("#auth-button").onclick=async()=>{const {data:{user}}=await supabase.auth.getUser();if(user){await supabase.auth.signOut();say("Você saiu do painel.");load();}else $("#auth-box").hidden=!$("#auth-box").hidden;};
+$("#sign-in").onclick=async()=>{const {error}=await supabase.auth.signInWithPassword({email:$("#email").value,password:$("#password").value});if(error)return say(error.message,true);$("#auth-box").hidden=true;say("Você entrou no painel.");load();};
+$("#sign-up").onclick=async()=>{const {error}=await supabase.auth.signUp({email:$("#email").value,password:$("#password").value});if(error)return say(error.message,true);say("Confira seu e-mail para confirmar o acesso e depois entre no painel.");};
+supabase.auth.onAuthStateChange(()=>load()); redirect();load();
